@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kontaktskjema</title>
+    <style>
+      :root {
+        --error-bg: #ffe0e0;
+        --error-text: #990000;
+      }
+      ._uia_form_collapse {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          grid-template-rows 0.4s ease,
+          opacity 0.4s ease,
+          visibility 0s linear 0.4s;
+      }
+
+      ._uia_form_collapse._uia_open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          grid-template-rows 0.4s ease,
+          opacity 0.4s ease,
+          visibility 0s;
+      }
+
+      .form {
+        display: flex;
+        flex-direction: column;
+        background-color: #e1edf9;
+        border-radius: 12px;
+        gap: 12px;
+        padding: 0 16px;
+        min-height: 0;
+        transition: padding 0.4s ease;
+      }
+
+      ._uia_open .form {
+        padding: 16px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        ._uia_form_collapse,
+        .form {
+          transition: none;
+        }
+      }
+
+      #_uia_contact_us {
+        margin-bottom: 1rem;
+      }
+
+      #_uia_email,
+      #_uia_message {
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        border: 1px solid black;
+        padding: 1rem;
+      }
+
+      #_uia_email {
+        background-color: white;
+      }
+
+      #_uia_email:hover {
+        background-color: white;
+      }
+
+      #_uia_email:user-invalid {
+        border-color: var(--error);
+      }
+
+      #email-msg {
+        background-color: var(--error-bg);
+        color: var(--error-text);
+        padding: 1rem;
+      }
+
+      label[for="_uia_message"] {
+        margin-top: 1.5rem;
+      }
+      #_uia_message {
+        font-family: inherit;
+        font-size: inherit;
+        resize: none;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 10lh;
+      }
+
+      ._uia_send_box {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <button
+      class="button-loud"
+      id="_uia_contact_us"
+      aria-expanded="false"
+      aria-controls="_uia_contact"
+    >
+      Kontakt oss
+    </button>
+    <div class="_uia_form_collapse" id="_uia_contact">
+      <div class="form">
+        <p>Hva trenger du hjelp med?</p>
+
+        <label for="_uia_email"><strong>Epost</strong></label>
+        <input type="email" name="_uia_email" id="_uia_email" required />
+        <span id="email-msg" class="hidden"></span>
+        <label for="_uia_message"><strong>Melding</strong></label>
+        <textarea name="_uia_message" id="_uia_message" required></textarea>
+        <span id="msg-msg"></span>
+        <div class="_uia_send_box">
+          <button class="button-loud" id="_uia_send_btn">Send melding</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const contactBtn = document.getElementById("_uia_contact_us");
+      const contact = document.getElementById("_uia_contact");
+      const email = document.getElementById("_uia_email");
+      const emailMsg = document.getElementById("email-msg");
+      const message = document.getElementById("_uia_message");
+      const messageMsg = document.getElementById("msg-msg");
+      const sendBtn = document.getElementById("_uia_send_btn");
+
+      contactBtn.addEventListener("click", () => {
+        contact.classList.toggle("_uia_open");
+        contactBtn.setAttribute("aria-expanded", open);
+      });
+
+      email.addEventListener("blur", () => {
+        if (!email.validity.valid) {
+          emailMsg.innerHTML = "&#9432; Ugyldig epostadresse.";
+          emailMsg.classList.remove("hidden");
+        } else {
+          emailMsg.innerText = "";
+          emailMsg.classList.add("hidden");
+        }
+      });
+
+      sendBtn.addEventListener("click", async () => {
+        const valid = validateInput();
+
+        if (valid) {
+          try {
+            const res = await fetch("https://home.uia.no/esper18/api/msg.php", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                email: email.value,
+                message: message.value,
+              }),
+            });
+
+            console.log(res);
+            if (res.status === 200) {
+              const data = await res.json();
+              console.log(data);
+              alert("Meldingen er sendt!");
+            }
+          } catch (err) {
+            alert("Noe gikk galt med sending av meldingen.");
+            console.error(err);
+          }
+        } else {
+          return;
+        }
+      });
+
+      function validateInput() {
+        if (email.value === "" || message.value === "") {
+          alert("Du må oppgi en e-post og en melding!");
+          return false;
+        }
+
+        return true;
+      }
+    </script>
+  </body>
+</html>
