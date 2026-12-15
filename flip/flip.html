@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aktiviteter</title>
+    <style>
+      :root {
+        --bg: #f8eddd;
+        --front: #192343;
+        --back: #e1edf9;
+        --front-text: #ffffff;
+        --back-text: #1d1d1d;
+        --card-focus-outline: black;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      #_uia_activities {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        place-items: center;
+        gap: 1rem;
+        max-width: 1000px;
+        margin-inline: auto;
+        background-color: var(--bg);
+      }
+
+      @media screen and (max-width: 960px) {
+        #_uia_activities {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media screen and (max-width: 650px) {
+        #_uia_activities {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        width: min(300px, 85vw);
+        height: 150px;
+        perspective: 800px;
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .card:focus-visible,
+      .inner:focus-visible,
+      .face:focus-visible,
+      .front:focus-visible {
+        outline-color: var(--card-focus-outline) !important;
+        outline-offset: 6px;
+      }
+
+      .inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+      }
+      .card.flipped .inner {
+        transform: rotateY(180deg);
+      }
+
+      .face {
+        position: absolute;
+        inset: 0;
+        padding: 20px;
+        border-radius: 12px;
+        font-size: 1.4rem;
+        backface-visibility: hidden;
+        box-sizing: border-box;
+      }
+      .front {
+        display: grid;
+        place-items: center;
+        background: var(--front);
+        color: var(--front-text);
+        font-size: 18px;
+      }
+      .back {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: flex-start;
+        text-align: start;
+        background: var(--back);
+        color: var(--back-text);
+        transform: rotateY(180deg);
+        font-size: 14px;
+      }
+
+      .card:focus-visible {
+        outline: 3px solid var(--back);
+        outline-offset: 4px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .inner {
+          transition: none;
+        }
+      }
+
+      input{
+        background-color: white;
+        width: 100%;
+        margin-bottom: 2rem;
+      }
+      input:hover{
+        background-color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <input
+      type="search"
+      id="_uia_search"
+      placeholder="Søk i aktiviteter"
+      aria-label="Søk i aktiviteter"
+    />
+    <p id="_uia_empty" hidden>Fant ingen aktiviteter.</p>
+    <section id="_uia_activities"></section>
+
+    <script>
+      const searchInput = document.getElementById("_uia_search");
+      const empty = document.getElementById("_uia_empty");
+      const activities = document.getElementById("_uia_activities");
+
+      fetch("./activities.csv")
+        .then((r) => r.text())
+        .then((d) => createCards(d));
+
+      function createCards(cardsText) {
+        const cards = cardsText.split("\r\n").slice(1);
+        console.log(cards);
+        for (const card of cards) {
+          const [front, back, example] = card.split(";");
+          if ((front === "" && back === "") || !front || !back) {
+            continue;
+          }
+          console.log(example);
+          const cardBtn = document.createElement("button");
+          cardBtn.className = "card";
+          let htmlString =
+            '<div class="inner"><div class="face front">' +
+            front +
+            '</div><div class="face back"><p>' +
+            back +
+            "</p>";
+
+          if (example) {
+            htmlString +=
+              '<a href="' + example + '" target=_blank>Eksempel</a>';
+          }
+          htmlString += "</div></div>";
+          cardBtn.innerHTML = htmlString;
+          cardBtn.addEventListener("click", () =>
+            cardBtn.classList.toggle("flipped"),
+          );
+          activities.appendChild(cardBtn);
+        }
+      }
+
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+
+        for (const card of activities.children) {
+          const frontText = card
+            .querySelector(".front")
+            .textContent.toLowerCase();
+          const match = frontText.includes(query);
+          card.hidden = !match;
+          if (match) visible++;
+        }
+
+        empty.hidden = visible > 0;
+      });
+    </script>
+  </body>
+</html>
