@@ -132,6 +132,8 @@
     </div>
 
     <script>
+      const SERVER_URL = "https://home.uia.no/esper18/api/msg.php";
+      
       const contactBtn = document.getElementById("_uia_contact_us");
       const contact = document.getElementById("_uia_contact");
       const email = document.getElementById("_uia_email");
@@ -160,7 +162,7 @@
 
         if (valid) {
           try {
-            const res = await fetch("https://home.uia.no/esper18/api/msg.php", {
+            const res = await fetch(SERVER_URL, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
