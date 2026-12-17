@@ -7,7 +7,7 @@ logMessage("Hello World"); */
 $allowedOrigin = "https://www.uia.no";
 
 # Lenke til PowerAutomate api-endepunktet
-$list_url = getenv("LIST_URL");
+$list_url = "";
 
 header("Access-Control-Allow-Origin: $allowedOrigin");
 header("Access-Control-Allow-Methods: POST, OPTIONS");

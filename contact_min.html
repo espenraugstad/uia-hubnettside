@@ -104,6 +104,11 @@
       .hidden {
         display: none;
       }
+
+      dialog {
+        border: 2px solid black;
+        border-radius: 12px;
+      }
     </style>
   </head>
   <body>
@@ -130,10 +135,17 @@
         </div>
       </div>
     </div>
+    <dialog id="_uia_dialog_result">
+      <h3 id="_uia_dialog_title"></h3>
+      <p id="_uia_dialog_message"></p>
+      <button id="_uia_dialog_close">OK</button>
+    </dialog>
 
     <script>
-      const SERVER_URL = "https://home.uia.no/esper18/api/msg.php";
-      
+      //const SERVER_URL = "https://home.uia.no/esper18/api/msg.php";
+      //const SERVER_URL = "http://localhost/hubnettside/contact-backend/php/contact.php";
+      const SERVER_URL = "https://home.uia.no/esper18/api/contact.php";
+
       const contactBtn = document.getElementById("_uia_contact_us");
       const contact = document.getElementById("_uia_contact");
       const email = document.getElementById("_uia_email");
@@ -141,6 +153,16 @@
       const message = document.getElementById("_uia_message");
       const messageMsg = document.getElementById("msg-msg");
       const sendBtn = document.getElementById("_uia_send_btn");
+
+      const dialogResult = document.getElementById("_uia_dialog_result");
+      const dialogTitle = document.getElementById("_uia_dialog_title");
+      const dialogMessage = document.getElementById("_uia_dialog_message");
+      const dialogClose = document.getElementById("_uia_dialog_close");
+
+      dialogClose.addEventListener("click", () => {
+        dialogResult.close();
+        window.location.reload();
+      });
 
       contactBtn.addEventListener("click", () => {
         contact.classList.toggle("_uia_open");
@@ -174,13 +196,27 @@
             });
 
             console.log(res);
+            const data = await res.json();
+            console.log(data);
             if (res.status === 200) {
-              const data = await res.json();
-              console.log(data);
-              alert("Meldingen er sendt!");
+              //alert("Meldingen er sendt!");
+              dialogResult.showModal();
+              dialogTitle.innerText = "Melding sendt";
+              dialogMessage.innerText =
+                "Takk for din henvendelse. Du vil bli kontaktet så snart som mulig.";
+            } else {
+              dialogResult.showModal();
+              dialogTitle.innerText = "Noe gikk galt!";
+              dialogMessage.innerHTML =
+                'Noe gikk dessverre galt, og meldingen kom ikke frem. Prøv igjen, eller ta kontakt med <a href="mailto:mauricio.cifuentes@uia.no">Mauricio Cifuentes</a>.';
+              console.error(err);
             }
           } catch (err) {
-            alert("Noe gikk galt med sending av meldingen.");
+            //alert("Noe gikk galt med sending av meldingen.");
+            dialogResult.showModal();
+            dialogTitle.innerText = "Noe gikk galt!";
+            dialogMessage.innerHTML =
+              'Noe gikk dessverre galt, og meldingen kom ikke frem. Prøv igjen, eller ta kontakt med <a href="mailto:mauricio.cifuentes@uia.no">Mauricio Cifuentes</a>.';
             console.error(err);
           }
         } else {
